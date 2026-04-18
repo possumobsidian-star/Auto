@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Word Problem Solver</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  padding: 20px;
+  background: #f5f5f5;
+}
+textarea {
+  width: 80%;
+  height: 100px;
+  font-size: 16px;
+}
+button {
+  padding: 10px 20px;
+  margin-top: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+#output {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Word Problem Solver</h2>
+
+<textarea id="input" placeholder="Type your word problem here..."></textarea><br>
+
+<button onclick="solve()">Solve</button>
+
+<div id="output"></div>
+
+<script>
+function solve() {
+  try {
+    let text = document.getElementById("input").value.toLowerCase();
+
+    // Convert word numbers → digits
+    const wordNums = {
+      "one":1,"two":2,"three":3,"four":4,"five":5,
+      "six":6,"seven":7,"eight":8,"nine":9,"ten":10
+    };
+
+    for (let word in wordNums) {
+      text = text.replace(new RegExp("\\b"+word+"\\b","g"), wordNums[word]);
+    }
+
+    let numbers = text.match(/\d+/g);
+    if (!numbers) {
+      document.getElementById("output").innerText = "No numbers found.";
+      return;
+    }
+
+    numbers = numbers.map(Number);
+
+    let result;
+
+    if (text.match(/total|together|sum|add|more|bought|received|got/)) {
+      result = numbers.reduce((a,b)=>a+b,0);
+    }
+    else if (text.match(/left|remain|after|gave|gives|lost|loses|spent|took|away/)) {
+      result = numbers.reduce((a,b)=>a-b);
+    }
+    else if (text.match(/each|times|product|multiply|groups|of/)) {
+      result = numbers.reduce((a,b)=>a*b,1);
+    }
+    else if (text.match(/per|divide|share|split|each gets/)) {
+      result = numbers.reduce((a,b)=>a/b);
+    }
+    else {
+      document.getElementById("output").innerText = "I couldn't figure it out.";
+      return;
+    }
+
+    document.getElementById("output").innerText = "Answer: " + result;
+
+  } catch (err) {
+    document.getElementById("output").innerText = "Error: " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
